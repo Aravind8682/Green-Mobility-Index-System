@@ -1,0 +1,9 @@
+Mode,Emission_Factor_kg_per_km,Source
+CarOnly,0.192,IPCC_India_Inventory
+Motorcycle_ScooterOnly,0.103,CPCB_Transport_Data
+PublicBusOnly,0.105,MoEFCC_Report
+MRT_LRTOnly,0.041,Metro_Energy_Analysis
+Taxi_PrivateHireCarOnly,0.192,IPCC_India_Inventory
+PrivateCharteredBus_VanOnly,0.120,MoEFCC_Report
+Lorry_PickupOnly,0.250,CPCB_Freight_Data
+NoTransportRequired,0.0,NA

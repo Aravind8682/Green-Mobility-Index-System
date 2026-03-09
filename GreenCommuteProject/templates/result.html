@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Sustainability Results</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #1f2933;
+    color: #f1f1f1;
+}
+
+.card-modern {
+    padding: 35px;
+    border-radius: 14px;
+    background: #27303a;
+    box-shadow: 0 6px 25px rgba(0,0,0,0.4);
+}
+
+.metric {
+    font-size: 1.6rem;
+    font-weight: 600;
+}
+
+.ai-box {
+    background: rgba(46, 204, 113, 0.1);
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.gov-box {
+    background: rgba(52, 152, 219, 0.12);
+    padding: 18px;
+    border-radius: 10px;
+    margin-top: 15px;
+    font-size: 0.95rem;
+}
+
+canvas {
+    max-width: 400px;
+    margin: auto;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container mt-5">
+
+<h2 class="text-center mb-4">
+<i class="bi bi-bar-chart-line"></i> Green Mobility Intelligence Report
+</h2>
+
+<div class="card-modern">
+
+<div class="row text-center mb-4">
+
+<div class="col-md-3">
+<div><i class="bi bi-leaf text-success"></i> Eco Score</div>
+<div id="ecoCounter" class="metric text-success">0</div>
+</div>
+
+<div class="col-md-3">
+<div><i class="bi bi-speedometer2 text-primary"></i> GMI</div>
+<div id="gmiCounter" class="metric">0</div>
+</div>
+
+<div class="col-md-3">
+<div><i class="bi bi-cloud-fill text-danger"></i> Annual CO₂</div>
+<div id="co2Counter" class="metric text-danger">0</div>
+</div>
+
+<div class="col-md-3">
+<div><i class="bi bi-tree-fill text-warning"></i> Trees Required</div>
+<div id="treeCounter" class="metric text-warning">0</div>
+</div>
+
+</div>
+
+<!-- SVG Gauge -->
+<div class="text-center mb-4">
+<svg width="220" height="140" viewBox="0 0 220 140">
+  <path d="M20 120 A90 90 0 0 1 200 120"
+        stroke="url(#grad)"
+        stroke-width="20"
+        fill="none"/>
+  <defs>
+    <linearGradient id="grad">
+      <stop offset="0%" stop-color="#e74c3c"/>
+      <stop offset="50%" stop-color="#f1c40f"/>
+      <stop offset="100%" stop-color="#2ecc71"/>
+    </linearGradient>
+  </defs>
+  <line id="needle"
+        x1="110" y1="120"
+        x2="110" y2="40"
+        stroke="white"
+        stroke-width="4"
+        transform="rotate(-90 110 120)"
+        style="transition: transform 1s ease-out;"/>
+  <circle cx="110" cy="120" r="6" fill="white"/>
+</svg>
+<small class="text-muted">GMI Sustainability Meter</small>
+</div>
+
+<h6 class="text-center">Emission Comparison</h6>
+<div class="d-flex justify-content-center">
+<canvas id="emissionChart"></canvas>
+</div>
+
+<!-- AI INSIGHT -->
+<h6 class="mt-4">
+<i class="bi bi-lightbulb-fill text-warning"></i> AI Sustainability Insight
+</h6>
+<div class="ai-box">
+<p>{{ recommendation }}</p>
+</div>
+
+<!-- GOVERNMENT ALIGNMENT -->
+<div class="gov-box">
+<strong><i class="bi bi-building"></i> Government Alignment</strong>
+<p class="mt-2 mb-1">{{ policy_message }}</p>
+<small class="text-info">Data Source: {{ source_name }}</small>
+</div>
+
+<div class="text-center mt-4">
+<a href="/" class="btn btn-outline-light me-3">Analyze Another</a>
+<form method="POST" action="/download_report" style="display:inline;">
+<input type="hidden" name="eco_score" value="{{ eco_score }}">
+<input type="hidden" name="gmi" value="{{ gmi }}">
+<input type="hidden" name="annual_emission" value="{{ annual_emission }}">
+<input type="hidden" name="trees_needed" value="{{ trees_needed }}">
+<button class="btn btn-success">Download PDF</button>
+</form>
+</div>
+
+</div>
+</div>
+
+<script>
+window.onload = function(){
+
+    const eco = parseFloat({{ eco_score | tojson }});
+    const gmi = parseFloat({{ gmi | tojson }});
+    const annual = parseFloat({{ annual_emission | tojson }});
+    const trees = parseFloat({{ trees_needed | tojson }});
+    const mrt = parseFloat({{ mrt_annual | tojson }});
+
+    animate("ecoCounter", eco);
+    animate("gmiCounter", gmi);
+    animate("co2Counter", annual);
+    animate("treeCounter", trees);
+
+    rotateNeedle(gmi);
+
+    new Chart(document.getElementById("emissionChart"),{
+        type:'bar',
+        data:{
+            labels:['Current Mode','If MRT'],
+            datasets:[{
+                label:'Annual CO₂ (kg)',
+                data:[annual,mrt]
+            }]
+        },
+        options:{
+            plugins:{legend:{display:false}},
+            scales:{y:{beginAtZero:true}}
+        }
+    });
+};
+
+function animate(id, end){
+    const el = document.getElementById(id);
+    let current = 0;
+    const step = end / 40;
+
+    const interval = setInterval(() => {
+        current += step;
+        if(current >= end){
+            current = end;
+            clearInterval(interval);
+        }
+        el.innerHTML = Math.round(current);
+
+        if(id === "gmiCounter"){
+            if(end < 40) el.style.color = "#e74c3c";
+            else if(end < 70) el.style.color = "#f1c40f";
+            else el.style.color = "#2ecc71";
+        }
+    }, 25);
+}
+
+function rotateNeedle(score){
+    const needle = document.getElementById("needle");
+    const rotation = -90 + (score * 1.8);
+    needle.setAttribute("transform", `rotate(${rotation} 110 120)`);
+}
+</script>
+
+</body>
+</html>
